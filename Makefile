@@ -10,7 +10,7 @@ PIP = $(VENV_DIR)/bin/pip
 # VENV_DIR = .venv
 # PIP = $(VENV_DIR)\Scripts\pip.exe
 
-.PHONY: help install venv activate runserver makemigrations migrate createsuperuser test recommendation-test populate-publications delete-populated-publications collectstatic lint clean
+.PHONY: help install venv activate dev stop runserver makemigrations migrate createsuperuser test recommendation-test populate-publications delete-populated-publications collectstatic lint clean
 
 SEED_USER_ID ?=
 
@@ -22,6 +22,8 @@ help:
 	@echo "  make install          - Instala as dependências (cria venv se não existir)."
 	@echo "  make venv             - Cria o amb'iente virtual."
 	@echo "  make activate         - Ativa o ambiente virtual (para uso manual)."
+	@echo "  make dev              - Inicia API, interface e túnel ngrok."
+	@echo "  make stop             - Derruba os containers do ambiente de desenvolvimento."
 	@echo "  make runserver        - Inicia o servidor de desenvolvimento Django."
 	@echo "  make makemigrations   - Cria novas migrações."
 	@echo "  make migrate          - Aplica as migrações ao banco de dados."
@@ -46,8 +48,18 @@ activate:
 	@echo "$(VENV_DIR)\\Scripts\\activate (Windows)"
 
 dev:
-	source .venv/bin/activate
-	docker compose -f .docker/docker-compose.yml up
+	@command -v ngrok >/dev/null || (echo "ngrok não encontrado; instale e configure o ngrok antes de executar make dev." && exit 1)
+	docker compose -f .docker/docker-compose.yml up --build -d
+	@echo "Aguardando a interface e a API ficarem prontas..."
+	@attempt=0; until curl --fail --silent --output /dev/null http://127.0.0.1:6662/api/publications; do \
+		attempt=$$((attempt + 1)); \
+		if [ $$attempt -ge 60 ]; then echo "A interface/API não respondeu em 120 segundos."; exit 1; fi; \
+		sleep 2; \
+	done
+	ngrok http 6662
+
+stop:
+	docker compose -f .docker/docker-compose.yml down
 
 # Instala as dependências
 install: venv

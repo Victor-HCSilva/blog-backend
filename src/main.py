@@ -1,10 +1,14 @@
 import asyncio
 import logging
 import os
+from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+
+load_dotenv(Path(__file__).resolve().parent.parent / ".envs" / ".env")
 
 from auth.routes import router as auth_router
 from core.database import Base, engine
@@ -14,7 +18,7 @@ from users.routes import router as users_router
 logger = logging.getLogger(__name__)
 
 origins = os.getenv("ALLOW_ORIGINS", "http://localhost:3000").split(",")
-debug = os.getenv("DEBUG", "true").lower() == "true"
+debug = os.getenv("DEBUG", "false").lower() == "true"
 title = os.getenv("API_TITLE", "API").capitalize()
 description = os.getenv("DESCRIPTION", "DESCRIPTION").capitalize()
 

@@ -83,6 +83,18 @@ make migrate    # aplica migrações
 make runserver  # inicia o servidor
 ```
 
+### Ambiente com Docker e ngrok
+
+Para iniciar a API em `http://localhost:6661`, a interface em
+`http://localhost:6662` e abrir um túnel ngrok para a interface:
+
+```bash
+make dev
+```
+
+O comando requer o Docker Compose e o ngrok instalado e configurado. Para
+derrubar os containers, execute `make stop` em outro terminal.
+
 ---
 
 ## 🗂️ Estrutura do Projeto

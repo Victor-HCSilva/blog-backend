@@ -1,0 +1,3 @@
+Ajuste o docker compose para que supa a API e a interface, nas portas 6661 e 6662; depois subir o ngrok (ngrok <porta-interface>)
+Se não exisitir crie o arquivo Makefile para que eu use o comando "make dev" e adione este script. No mesmo contexto o comando "make stop"
+deve derrubar os containers.
