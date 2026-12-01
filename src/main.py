@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -8,7 +9,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-load_dotenv(Path(__file__).resolve().parent.parent / ".envs" / ".env")
+SRC_DIR = Path(__file__).resolve().parent
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+load_dotenv(SRC_DIR.parent / ".envs" / ".env")
 
 from auth.routes import router as auth_router
 from core.database import Base, engine

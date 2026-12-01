@@ -18,8 +18,8 @@ from comments.service import (
 from core.database import get_db
 
 # Importe a dependência que valida o JWT e retorna o usuário logado
-from src.auth import get_current_user
-from src.users.schemas import UserResponse
+from auth.routes import get_current_user
+from users.schemas import UserResponse
 
 router = APIRouter(prefix="/comments", tags=["Comentários"])
 
